@@ -19,6 +19,7 @@ import {
   storageNotice,
 } from "./store/index";
 import { activeFieldPath } from "./ui/editing";
+import { fileError } from "./ui/files";
 import { focusMainHeading } from "./ui/focus";
 import { printAllPlanId } from "./ui/print";
 import { view } from "./ui/view";
@@ -44,7 +45,7 @@ function StorageNotice() {
   const message = storageNotice.value;
   if (!message) return null;
   return (
-    <div class="storage-notice" role="status">
+    <div class="notice" role="status">
       {message}{" "}
       <button
         type="button"
@@ -55,6 +56,21 @@ function StorageNotice() {
       >
         Plans
       </button>
+    </div>
+  );
+}
+
+// Scrolled into view because the button that failed may be far down the page.
+function FileErrorNotice() {
+  const message = fileError.value;
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: "nearest" });
+  }, [message]);
+  if (!message) return null;
+  return (
+    <div ref={ref} class="notice" role="alert">
+      {message}
     </div>
   );
 }
@@ -80,6 +96,7 @@ export function App() {
       </a>
       <AppHeader />
       <StorageNotice />
+      <FileErrorNotice />
       {printAllPlan ? (
         <PrintAll plan={printAllPlan} />
       ) : showPlans ? (
