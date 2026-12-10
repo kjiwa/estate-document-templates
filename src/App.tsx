@@ -70,7 +70,16 @@ function FileErrorNotice() {
   if (!message) return null;
   return (
     <div ref={ref} class="notice" role="alert">
-      {message}
+      {message}{" "}
+      <button
+        type="button"
+        class="link-button"
+        onClick={() => {
+          fileError.value = null;
+        }}
+      >
+        Dismiss
+      </button>
     </div>
   );
 }

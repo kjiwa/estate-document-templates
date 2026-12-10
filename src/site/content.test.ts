@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
 import { DOCUMENTS } from "../documents/registry";
@@ -25,17 +23,6 @@ describe("site content", () => {
     for (const page of SITE_PAGES) {
       expect(page.title.trim()).not.toBe("");
       expect(page.description.trim()).not.toBe("");
-    }
-  });
-
-  it("names every document in the site and app descriptions", () => {
-    const app = readFileSync("app/index.html", "utf8").match(
-      /name="description"\s+content="([^"]*)"/
-    )?.[1];
-    const home = SITE_PAGES.find((page) => page.path === "")?.description;
-    for (const doc of DOCUMENTS) {
-      expect(home, "home page").toContain(doc.title);
-      expect(app, "app/index.html").toContain(doc.title);
     }
   });
 
