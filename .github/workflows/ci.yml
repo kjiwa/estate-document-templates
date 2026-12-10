@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    # Weekly: pushes from auto-merged pull requests fire no workflows.
+    - cron: "17 9 * * 1"
   workflow_dispatch: {}
 
 permissions:
@@ -31,7 +34,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: lts/*
           cache: "npm"
 
       - name: Install dependencies
@@ -61,7 +64,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: lts/*
           cache: "npm"
 
       - name: Install dependencies
@@ -105,7 +108,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: lts/*
           cache: "npm"
 
       - name: Install dependencies
