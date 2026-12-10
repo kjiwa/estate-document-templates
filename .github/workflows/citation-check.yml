@@ -13,6 +13,9 @@ jobs:
   check-citations:
     name: Verify RCW Citations
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -26,3 +29,11 @@ jobs:
 
       - name: Check every cited RCW section against app.leg.wa.gov
         run: node scripts/check-citations.mjs
+        env:
+          CITATION_REPORT: citation-report.md
+
+      - name: Open or update the citation drift issue
+        if: failure()
+        run: sh scripts/report-citation-drift.sh citation-report.md
+        env:
+          GH_TOKEN: ${{ github.token }}

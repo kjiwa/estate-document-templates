@@ -198,7 +198,7 @@ npm test
 
 ### Checking citations
 
-RCW citations across `src/documents/**` and `src/export/**` are checked monthly by CI against `app.leg.wa.gov` and diffed against `legal/citations.json`. To run the same check by hand:
+RCW citations across `src/documents/**` and `src/export/**` are checked monthly by CI against `app.leg.wa.gov` and diffed against `legal/citations.json`. A failed run opens or updates a `citation-drift` issue. To run the same check by hand:
 
 ```sh
 npm run check:citations
