@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # Weekly: pushes from auto-merged pull requests fire no workflows.
+    # Weekly re-test, so breakage surfaces without a push.
     - cron: "17 9 * * 1"
   workflow_dispatch: {}
 
