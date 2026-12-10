@@ -4,6 +4,12 @@ import { signal } from "@preact/signals";
 // reloads) — the Data card's "Last saved" line.
 export const lastSavedAt = signal<Date | null>(null);
 
+// The last save or open that failed for a reason other than a user cancel.
+export const fileError = signal<string | null>(null);
+
+const SAVE_ERROR = "The file couldn't be saved. Try again.";
+const OPEN_ERROR = "The file couldn't be opened. Try again.";
+
 const REVOKE_DELAY_MS = 1000;
 
 // Lowercase `[a-z0-9-]` filename stem for a user-entered name.
@@ -40,14 +46,15 @@ function saveViaAnchor(
 // Uses the File System Access API's save picker when present; falls back to
 // a `Blob` + object-URL anchor click (Firefox, Safari, and headless
 // Playwright, none of which implement the picker). Returns `false` on a
-// user cancel (`AbortError`) so the "Last saved" indicator is not updated —
-// the anchor fallback has no cancel signal of its own, so it always
-// resolves `true`.
+// failure or a user cancel (`AbortError`) so the "Last saved" indicator is
+// not updated — the anchor fallback has no cancel signal of its own, so it
+// always resolves `true`.
 export async function saveFile(
   suggestedName: string,
   mimeType: string,
   contents: string
 ): Promise<boolean> {
+  fileError.value = null;
   if (window.showSaveFilePicker) {
     try {
       const handle = await window.showSaveFilePicker({
@@ -65,14 +72,18 @@ export async function saveFile(
       lastSavedAt.value = new Date();
       return true;
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") return false;
-      throw error;
+      if (!isCancel(error)) fileError.value = SAVE_ERROR;
+      return false;
     }
   }
 
   saveViaAnchor(suggestedName, mimeType, contents);
   lastSavedAt.value = new Date();
   return true;
+}
+
+function isCancel(error: unknown): boolean {
+  return error instanceof Error && error.name === "AbortError";
 }
 
 export interface OpenedFile {
@@ -103,7 +114,10 @@ function openViaInput(accept: string): Promise<OpenedFile | null> {
       }
       readOpened(file)
         .then(resolve)
-        .catch(() => resolve(null));
+        .catch(() => {
+          fileError.value = OPEN_ERROR;
+          resolve(null);
+        });
     });
     window.document.body.appendChild(input);
     input.click();
@@ -111,9 +125,10 @@ function openViaInput(accept: string): Promise<OpenedFile | null> {
 }
 
 // Uses the File System Access API's open picker when present; falls back to
-// a hidden `<input type="file">` otherwise. Resolves `null` on cancel in
-// either branch.
+// a hidden `<input type="file">` otherwise. Resolves `null` on a cancel or a
+// failure in either branch.
 export async function openFile(accept: string): Promise<OpenedFile | null> {
+  fileError.value = null;
   if (window.showOpenFilePicker) {
     try {
       const [handle] = await window.showOpenFilePicker({
@@ -123,8 +138,8 @@ export async function openFile(accept: string): Promise<OpenedFile | null> {
       const file = await handle.getFile();
       return await readOpened(file);
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") return null;
-      throw error;
+      if (!isCancel(error)) fileError.value = OPEN_ERROR;
+      return null;
     }
   }
 

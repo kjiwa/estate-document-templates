@@ -208,7 +208,7 @@ export const SITE_PAGES: SitePage[] = [
     path: "",
     title: "WA Estate Docs: Washington estate planning documents",
     description:
-      "Draft a will, remains directive, health care directive, and powers of attorney for Washington in your browser, then print them to bring to an attorney.",
+      "Draft Washington wills, living trusts, powers of attorney, and directives in your browser, then print them to bring to an attorney.",
     breadcrumbs: [],
     Body: Landing,
   },

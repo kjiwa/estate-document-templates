@@ -6,7 +6,7 @@
 // app.leg.wa.gov returns HTTP 200 for an unknown citation, so a missing
 // section is detected by the literal text "Citation not found".
 
-import { glob, readFile } from "node:fs/promises";
+import { glob, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -71,6 +71,13 @@ async function loadSnapshot() {
   return JSON.parse(raw).citations;
 }
 
+async function writeReport(reportPath, failures) {
+  const items = failures.map(
+    (message) => `- ${message.replaceAll("\n    ", "\n  - ")}`
+  );
+  await writeFile(reportPath, `${items.join("\n")}\n`);
+}
+
 async function main() {
   const citations = await extractCitations();
   const snapshot = await loadSnapshot();
@@ -121,6 +128,9 @@ async function main() {
       "\nIf a change is legitimate (a real amendment), update legal/citations.json to match and commit it."
     );
     process.exitCode = 1;
+    if (process.env.CITATION_REPORT) {
+      await writeReport(process.env.CITATION_REPORT, failures);
+    }
     return;
   }
 

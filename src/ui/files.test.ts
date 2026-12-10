@@ -1,7 +1,7 @@
 import { parseHTML } from "linkedom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fileSlug, lastSavedAt, openFile, saveFile } from "./files";
+import { fileError, fileSlug, lastSavedAt, openFile, saveFile } from "./files";
 
 // `saveFile`/`openFile` read the module-global `window`, which does not
 // exist in Vitest's `node` environment — stubbed per test via
@@ -27,6 +27,7 @@ function stubDom() {
 
 beforeEach(() => {
   lastSavedAt.value = null;
+  fileError.value = null;
 });
 
 afterEach(() => {
@@ -147,6 +148,61 @@ describe("openFile", () => {
 
     const result = await openFile(".json");
     expect(result).toEqual({ name: "b.json", contents: "fallback contents" });
+  });
+});
+
+describe("file failures", () => {
+  const denied = async () => {
+    throw Object.assign(new Error("denied"), { name: "NotAllowedError" });
+  };
+
+  it("reports a failed save and leaves lastSavedAt unset", async () => {
+    const window = stubDom();
+    (window as unknown as Record<string, unknown>).showSaveFilePicker = denied;
+
+    await expect(saveFile("plan.json", "application/json", "{}")).resolves.toBe(
+      false
+    );
+    expect(fileError.value).toMatch(/couldn't be saved/);
+    expect(lastSavedAt.value).toBeNull();
+  });
+
+  it("reports a failed open", async () => {
+    const window = stubDom();
+    (window as unknown as Record<string, unknown>).showOpenFilePicker = denied;
+
+    await expect(openFile(".json")).resolves.toBeNull();
+    expect(fileError.value).toMatch(/couldn't be opened/);
+  });
+
+  it("reports an unreadable file chosen through the fallback input", async () => {
+    const window = stubDom();
+    const originalCreateElement = window.document.createElement.bind(
+      window.document
+    );
+    window.document.createElement = ((tag: string) => {
+      const el = originalCreateElement(tag);
+      if (tag === "input") {
+        Object.defineProperty(el, "files", {
+          value: [{ name: "c.json", text: denied }],
+        });
+        queueMicrotask(() => el.dispatchEvent(new window.Event("change")));
+      }
+      return el;
+    }) as typeof window.document.createElement;
+
+    await expect(openFile(".json")).resolves.toBeNull();
+    expect(fileError.value).toMatch(/couldn't be opened/);
+  });
+
+  it("clears the last failure on the next attempt", async () => {
+    const window = stubDom();
+    fileError.value = "old";
+    (window as unknown as Record<string, unknown>).showOpenFilePicker =
+      async () => [];
+
+    await openFile(".json");
+    expect(fileError.value).toBeNull();
   });
 });
 

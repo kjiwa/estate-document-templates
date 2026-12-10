@@ -336,6 +336,20 @@ describe("loadFromStorage", () => {
     expect(storage.getItem(`${STORAGE_KEY}__unparsed`)).toBe(originalRaw);
   });
 
+  it("keeps the first and the latest unreadable values, and no others", () => {
+    const storage = fakeLocalStorage();
+    vi.stubGlobal("window", { localStorage: storage });
+
+    for (const raw of ["{first", "{second", "{third"]) {
+      storage.setItem(STORAGE_KEY, raw);
+      loadFromStorage();
+    }
+
+    expect(storage.getItem(`${STORAGE_KEY}__unparsed`)).toBe("{first");
+    expect(storage.getItem(`${STORAGE_KEY}__unparsed_latest`)).toBe("{third");
+    expect(storage.length).toBe(3);
+  });
+
   it("preserves the raw stored value under a backup key when migration fails for every plan", () => {
     const storage = fakeLocalStorage();
     const originalRaw = JSON.stringify({

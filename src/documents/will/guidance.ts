@@ -97,8 +97,8 @@ export const GUIDANCE: Record<string, GuidanceEntry> = {
     typical:
       "Outright is the common default for smaller estates. A disclaimer trust is a standard, low-complexity hedge for estates that may approach Washington's estate tax exclusion, since Washington does not offer portability between spouses.",
     impact:
-      "Washington's estate tax exclusion is $3,076,000 per individual for 2026 deaths, and is not portable between spouses. Leaving everything outright means no tax at the first death, but the first spouse's exclusion is then permanently unused, and only the survivor's single exclusion shelters the combined estate at the second death.",
-    statutes: ["RCW 11.86.031"],
+      "Washington's estate tax exclusion is $3,000,000 per individual for deaths from July 1, 2026, adjusted for inflation each year from 2027, and is not portable between spouses. Leaving everything outright means no tax at the first death, but the first spouse's exclusion is then permanently unused, and only the survivor's single exclusion shelters the combined estate at the second death.",
+    statutes: ["RCW 11.86.031", "RCW 83.100.020"],
   },
   communityPropertyAgreement: {
     title: "Community Property Agreement",

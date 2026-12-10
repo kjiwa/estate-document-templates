@@ -228,8 +228,12 @@ export function parsePersisted(raw: unknown): ParsedPersisted | null {
 // `STORAGE_KEY`, so the unreadable value survives instead of being silently
 // dropped by the next autosave.
 function backupUnparsed(raw: string): void {
-  if (readStorage(STORAGE_KEY_UNPARSED) === null) {
-    writeStorage(STORAGE_KEY_UNPARSED, raw);
+  const first = readStorage(STORAGE_KEY_UNPARSED);
+  if (first !== raw) {
+    // Two slots at most: an unbounded series could exhaust the storage quota.
+    const key =
+      first === null ? STORAGE_KEY_UNPARSED : `${STORAGE_KEY_UNPARSED}_latest`;
+    writeStorage(key, raw);
   }
   unreadable.value = true;
 }

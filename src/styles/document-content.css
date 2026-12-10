@@ -109,8 +109,7 @@ mark.dynamic-var {
   background-color: var(--paper-highlight-bg);
   border-bottom-color: var(--paper-highlight-border);
 }
-[data-highlights="false"] mark.dynamic-var,
-.no-highlights mark.dynamic-var {
+[data-highlights="false"] mark.dynamic-var {
   background-color: transparent !important;
   border-bottom: none !important;
   padding: 0 !important;

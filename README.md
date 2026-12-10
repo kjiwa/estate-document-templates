@@ -109,6 +109,7 @@ A single or joint revocable trust. The trustors serve as the first trustees, and
 ├── src/
 │   ├── main.tsx                        # Bootstraps the Preact app and store
 │   ├── App.tsx                         # Top-level view switch (document/plans/execute/print)
+│   ├── repository.ts                   # Public source repository URL
 │   ├── components/                     # Header, rail, contextual panel/sheet, footer, plan and signing-day views
 │   ├── documents/
 │   │   ├── registry.ts                 # DOCUMENTS: the document-type registry
@@ -127,16 +128,21 @@ A single or joint revocable trust. The trustors serve as the first trustees, and
 │   ├── store/                          # Reactive plan store and persistence (localStorage)
 │   ├── styles/                         # Design tokens and app/document/print CSS
 │   └── ui/                             # Signals-derived UI state: editing, advisories, signing day, files, theme
+├── public/
+│   └── CNAME                           # Custom domain for GitHub Pages
 ├── scripts/
 │   ├── prerender.mjs                   # Renders src/site pages, sitemap.xml, and robots.txt into dist after vite build
-│   └── check-citations.mjs             # Compares cited RCW history notes to the snapshot
+│   ├── check-citations.mjs             # Compares cited RCW history notes to the snapshot
+│   └── report-citation-drift.sh        # Opens or updates the citation-drift issue
 ├── legal/
 │   └── citations.json                  # Snapshot of statute history notes, checked by CI
 ├── test/
 │   ├── golden/                         # Golden renders and attorney memos
 │   ├── data/                           # Import fixtures
 │   └── *.spec.js                       # Playwright end-to-end and fidelity suites
-├── .github/workflows/                  # CI and the monthly citation check
+├── .github/
+│   ├── dependabot.yml                  # Weekly npm and GitHub Actions updates
+│   └── workflows/                      # CI, the monthly citation check, and Dependabot auto-merge
 ├── package.json
 ├── playwright.config.js
 ├── vitest.config.ts
@@ -198,7 +204,7 @@ npm test
 
 ### Checking citations
 
-RCW citations across `src/documents/**` and `src/export/**` are checked monthly by CI against `app.leg.wa.gov` and diffed against `legal/citations.json`. To run the same check by hand:
+RCW citations across `src/documents/**`, `src/export/**`, and `src/site/**` are checked monthly by CI against `app.leg.wa.gov` and diffed against `legal/citations.json`. A failed run opens or updates a `citation-drift` issue. To run the same check by hand:
 
 ```sh
 npm run check:citations
